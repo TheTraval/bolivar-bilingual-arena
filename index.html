@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bolívar Bilingual Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <main class="arena-shell">
+    <!-- Start Screen -->
+    <section id="start-screen" class="card screen active" aria-labelledby="app-title">
+      <div class="badge">High School Edition • 12 Desafíos</div>
+      <h1 id="app-title" class="title">Bolívar Bilingual Arena</h1>
+      <p class="subtitle">
+        Agilidad bilingüe en expresiones idiomáticas y vocabulario académico avanzado.
+      </p>
+
+      <div class="mode-selector" role="radiogroup" aria-label="Selecciona el modo de juego">
+        <button type="button" class="mode-btn active" data-mode="en-es" aria-pressed="true">
+          <span class="mode-lang">EN → ES</span>
+          <span class="mode-desc">Inglés a Español</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="es-en" aria-pressed="false">
+          <span class="mode-lang">ES → EN</span>
+          <span class="mode-desc">Español a Inglés</span>
+        </button>
+      </div>
+
+      <div class="rules-strip">
+        <span>⏱️ 15s por pregunta</span>
+        <span>🔥 Racha multiplicadora</span>
+        <span>💡 Explicación inmediata</span>
+      </div>
+
+      <button id="start-btn" type="button" class="primary-btn">
+        Comenzar Arena
+      </button>
+    </section>
+
+    <!-- Game Screen -->
+    <section id="game-screen" class="card screen" aria-live="polite">
+      <header class="hud">
+        <div class="hud-item">
+          <span class="hud-label">Pregunta</span>
+          <span id="question-counter" class="hud-value">1 / 12</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Racha</span>
+          <span id="streak-counter" class="hud-value streak-glow">🔥 0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Puntaje</span>
+          <span id="score-counter" class="hud-value">0</span>
+        </div>
+      </header>
+
+      <div class="timer-wrap">
+        <div class="timer-bar-bg">
+          <div id="timer-bar" class="timer-bar"></div>
+        </div>
+        <span id="timer-text" class="timer-text">15s</span>
+      </div>
+
+      <div class="question-meta">
+        <span id="category-pill" class="category-pill">Idiom</span>
+        <span id="mode-pill" class="mode-pill">EN → ES</span>
+      </div>
+
+      <h2 id="question-prompt" class="question-prompt"></h2>
+
+      <div id="options-grid" class="options-grid"></div>
+
+      <div id="feedback-box" class="feedback-box hidden" role="status">
+        <p id="feedback-title" class="feedback-title"></p>
+        <p id="feedback-explanation" class="feedback-explanation"></p>
+        <button id="next-btn" type="button" class="primary-btn next-btn">
+          Siguiente pregunta →
+        </button>
+      </div>
+    </section>
+
+    <!-- End Screen -->
+    <section id="end-screen" class="card screen" aria-labelledby="end-title">
+      <div class="badge">Desafío Completado</div>
+      <h2 id="end-title" class="title">Resultados de la Arena</h2>
+      <p id="end-summary" class="subtitle"></p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Puntaje Final</span>
+          <span id="final-score" class="stat-value">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Aciertos</span>
+          <span id="final-accuracy" class="stat-value">0 / 12</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Mejor Racha</span>
+          <span id="final-streak" class="stat-value">🔥 0</span>
+        </div>
+      </div>
+
+      <button id="restart-btn" type="button" class="primary-btn">
+        Jugar de nuevo
+      </button>
+    </section>
+  </main>
+
+  <script src="actions.js"></script>
+</body>
+</html>
