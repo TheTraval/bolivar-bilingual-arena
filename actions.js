@@ -109,8 +109,67 @@ const state = {
   bestStreak: 0,
   timeLeft: TIME_PER_QUESTION,
   timerId: null,
-  answered: false
+  answered: false,
+  soundEnabled: true
 };
+
+let audioCtx = null;
+
+function getAudioContext() {
+  if (!state.soundEnabled) return null;
+  if (!audioCtx) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) audioCtx = new AudioCtx();
+  }
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume();
+  }
+  return audioCtx;
+}
+
+function playTone(freq, duration, type = "sine", delay = 0, gainValue = 0.14) {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  const startTime = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, startTime);
+
+  gain.gain.setValueAtTime(0.001, startTime);
+  gain.gain.exponentialRampToValueAtTime(gainValue, startTime + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start(startTime);
+  osc.stop(startTime + duration + 0.02);
+}
+
+function playCorrectSound() {
+  playTone(523.25, 0.12, "triangle", 0, 0.14);
+  playTone(659.25, 0.16, "triangle", 0.09, 0.15);
+}
+
+function playWrongSound() {
+  playTone(220, 0.16, "sawtooth", 0, 0.11);
+  playTone(164.81, 0.22, "sawtooth", 0.12, 0.11);
+}
+
+function playTimeoutSound() {
+  playTone(330, 0.14, "square", 0, 0.09);
+  playTone(261.63, 0.24, "square", 0.14, 0.09);
+}
+
+function playWinSound() {
+  playTone(523.25, 0.12, "triangle", 0, 0.14);
+  playTone(659.25, 0.12, "triangle", 0.1, 0.14);
+  playTone(783.99, 0.14, "triangle", 0.2, 0.15);
+  playTone(1046.5, 0.28, "triangle", 0.31, 0.16);
+}
 
 // DOM Elements
 const startScreen = document.getElementById("start-screen");
@@ -140,6 +199,22 @@ const endSummary = document.getElementById("end-summary");
 const finalScore = document.getElementById("final-score");
 const finalAccuracy = document.getElementById("final-accuracy");
 const finalStreak = document.getElementById("final-streak");
+
+const soundToggle = document.getElementById("sound-toggle");
+const soundIcon = document.getElementById("sound-icon");
+const soundLabel = document.getElementById("sound-label");
+
+soundToggle.addEventListener("click", () => {
+  state.soundEnabled = !state.soundEnabled;
+  soundToggle.classList.toggle("muted", !state.soundEnabled);
+  soundToggle.setAttribute("aria-pressed", String(state.soundEnabled));
+  soundToggle.setAttribute(
+    "aria-label",
+    state.soundEnabled ? "Silenciar sonido" : "Activar sonido"
+  );
+  soundIcon.textContent = state.soundEnabled ? "🔊" : "🔇";
+  soundLabel.textContent = state.soundEnabled ? "Sonido: ON" : "Sonido: OFF";
+});
 
 function shuffle(array) {
   const copy = [...array];
@@ -258,10 +333,12 @@ function handleAnswer(selected, correctAnswer, clickedBtn) {
     state.bestStreak = Math.max(state.bestStreak, state.streak);
     const pointsEarned = 100 + state.streak * 20;
     state.score += pointsEarned;
+    playCorrectSound();
     showFeedback(true, `¡Correcto! +${pointsEarned} pts`, state.questions[state.currentIndex].explanation);
   } else {
     clickedBtn.classList.add("incorrect");
     state.streak = 0;
+    playWrongSound();
     showFeedback(false, "Respuesta incorrecta", state.questions[state.currentIndex].explanation);
   }
 
@@ -282,6 +359,7 @@ function handleTimeout(correctAnswer) {
   });
 
   streakCounter.textContent = `🔥 0`;
+  playTimeoutSound();
   showFeedback(false, "⏱️ ¡Tiempo agotado!", state.questions[state.currentIndex].explanation);
 }
 
@@ -304,6 +382,9 @@ function finishGame() {
   finalStreak.textContent = `🔥 ${state.bestStreak}`;
 
   const ratio = state.correctCount / state.questions.length;
+  if (ratio >= 0.6) {
+    playWinSound();
+  }
   if (ratio >= 0.85) {
     endSummary.textContent = "¡Dominio sobresaliente! Tu agilidad bilingüe está en nivel élite.";
   } else if (ratio >= 0.6) {
